@@ -67,6 +67,7 @@ public class WebSecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        // codeql[java/spring-disabled-csrf-protection] - This is a stateless REST API using JWT Bearer tokens (not cookies); browsers do not automatically send Authorization headers cross-origin, so CSRF attacks are not applicable here.
         http.csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(PUBLIC_URLS).permitAll()
