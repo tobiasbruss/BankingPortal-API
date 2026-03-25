@@ -85,6 +85,7 @@ public class ValidationUtil {
             needsComma = true;
         }
 
+        // codeql[java/polynomial-redos] - input is bounded to 8-127 characters by the length checks above; pattern .*[a-z].* is linear with no nested quantifiers
         if (!password.matches(".*[a-z].*")) {
             if (needsComma) {
                 message.append(", ");
