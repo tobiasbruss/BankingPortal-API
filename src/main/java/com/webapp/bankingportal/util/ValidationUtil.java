@@ -93,7 +93,7 @@ public class ValidationUtil {
             needsComma = true;
         }
 
-        if (!password.matches(".*[0-9].*")) {
+        if (password.chars().noneMatch(Character::isDigit)) {
             if (needsComma) {
                 message.append(", ");
             }
