@@ -40,8 +40,7 @@ public class WebSecurityConfig {
             "/api/users/verify-otp",
             "swagger-ui.html",
             "/v3/api-docs/**",
-            "/swagger-ui/**",
-            "/actuator/**"
+            "/swagger-ui/**"
     };
 
     private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
