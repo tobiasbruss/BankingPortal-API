@@ -2,6 +2,7 @@ package com.webapp.bankingportal.service;
 
 import static org.springframework.security.core.userdetails.User.withUsername;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.function.Function;
 
@@ -22,9 +23,9 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.MalformedJwtException;
-import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.SignatureException;
 import io.jsonwebtoken.UnsupportedJwtException;
+import io.jsonwebtoken.security.Keys;
+import io.jsonwebtoken.security.SecurityException;
 
 import lombok.RequiredArgsConstructor;
 import lombok.val;
@@ -64,10 +65,12 @@ public class TokenServiceImpl implements TokenService {
     }
 
     private String doGenerateToken(UserDetails userDetails, Date expiry) {
-        return Jwts.builder().setSubject(userDetails.getUsername())
-                .setIssuedAt(new Date())
-                .setExpiration(expiry)
-                .signWith(SignatureAlgorithm.HS512, secret).compact();
+        return Jwts.builder()
+                .subject(userDetails.getUsername())
+                .issuedAt(new Date())
+                .expiration(expiry)
+                .signWith(Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8)), Jwts.SIG.HS512)
+                .compact();
     }
 
     @Override
@@ -94,7 +97,11 @@ public class TokenServiceImpl implements TokenService {
 
     private Claims getAllClaimsFromToken(String token) throws InvalidTokenException {
         try {
-            return Jwts.parser().setSigningKey(secret).parseClaimsJws(token).getBody();
+            return Jwts.parser()
+                    .verifyWith(Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8)))
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
 
         } catch (ExpiredJwtException e) {
             // Delete expired token
@@ -108,7 +115,7 @@ public class TokenServiceImpl implements TokenService {
         } catch (MalformedJwtException e) {
             throw new InvalidTokenException(ApiMessages.TOKEN_MALFORMED_ERROR.getMessage());
 
-        } catch (SignatureException e) {
+        } catch (SecurityException e) {
             throw new InvalidTokenException(ApiMessages.TOKEN_SIGNATURE_INVALID_ERROR.getMessage());
 
         } catch (IllegalArgumentException e) {
